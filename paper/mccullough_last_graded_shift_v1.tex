@@ -1,0 +1,294 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={McCullough's (2021) Conjecture on the Last Maximal Graded Shift Holds, Even Without Depth Assumptions},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[McCullough's Conjecture on the Last Maximal Graded Shift]{McCullough's (2021) Conjecture on the Last Maximal Graded Shift Holds, Even Without Depth Assumptions}
+\author{Dave Goel}
+\subjclass[2020]{Primary 13D02; Secondary 13A02, 13D05, 13D22}
+\keywords{minimal graded free resolution, maximal graded shifts, Betti numbers, annihilating ideal, weak convexity, canonical element theorem}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25771572}{December 30, 2026, 00:58 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/RPSGS.TBJSX}{mathpreprints.org/RPSGS.TBJSX}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove McCullough's (2021) conjecture on the last maximal graded shift of a finitely generated nonzero graded module with a prescribed annihilating ideal over a standard graded polynomial ring, and remove its depth comparison hypothesis as well. Let $S = k[x_1,\ldots,x_n]$ be a standard graded polynomial ring over a field, let $M$ be a nonzero finitely generated graded $S$-module of projective dimension $p$, and let $T_i$ denote the largest graded shift in homological position $i$ of a minimal graded free resolution. For every homogeneous ideal $J \subseteq \operatorname{Ann}_S(M)$ and every integer $0 \le q \le \operatorname{ht} J$, we prove that $T_p(M) \le T_{p-q}(M) + T_q(S/J)$. The proof compares a minimal graded free resolution of $S/J$ with the reversed dual of a minimal graded free resolution of $M$ and detects nonvanishing on a linear section via Hochster's canonical element theorem, yielding also a degreewise bound on the last Betti numbers $\beta_{p,d}(M)$ and proving McCullough's regular-sequence shift conjecture. For a proper homogeneous ideal $I$ of height $c$ and quotient projective dimension $p = \operatorname{pd}_S(S/I)$, this establishes weak convexity $T_p(S/I) \le T_i(S/I) + T_{p-i}(S/I)$ for every split with $\min(i,p-i) \le c$, hence for all splits whenever $p \le 2c+1$, and by a greatest common divisor reduction also for all splits whenever $p \le 5$ (including the case $p = 4$, $i = 2$ singled out as open in McCullough's survey).\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/RPSGS.TBJSX}{mathpreprints.org/RPSGS.TBJSX} and \href{https://github.com/david44hello/paper_mccullough_last_graded_shift/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-30, 00:58 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25771572}{doi:10.5281/zenodo.25771572} (latest \href{https://doi.org/10.5281/zenodo.25771571}{25771571}) \textperiodcentered{} \href{https://github.com/david44hello/paper_mccullough_last_graded_shift/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_mccullough_last_graded_shift/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}\label{sec:intro}
+
+This paper builds on the work of Eisenbud, Huneke, and Ulrich \cite{EHU}, Herzog and Srinivasan \cite{HS}, and McCullough \cite{half,M,survey} on maximal graded shifts in minimal graded free resolutions, and proves McCullough's Conjecture~1.4 \cite{M} in full without any depth or Cohen--Macaulay defect assumption.
+
+Write $S = k[x_1,\ldots,x_n]$ for a polynomial ring over a field $k$, with each variable of degree one and homogeneous maximal ideal $\mathfrak m = (x_1,\ldots,x_n)$. All modules in the statements are finitely generated and graded. For a graded $S$-module $M$, write $\operatorname{pd}_S(M)$ for its projective dimension, $\operatorname{Ann}_S(M)$ for its annihilator ideal, $\operatorname{ht} J$ for the height (codimension) of a homogeneous ideal $J \subseteq S$, and $\beta_{i,d}(M)$ for the number of summands $S(-d)$ in homological position $i$ of a minimal graded free resolution of $M$. Put
+\[
+T_i(M) = \max\{d : \beta_{i,d}(M) > 0\},
+\]
+with value $-\infty$ when the set is empty. Our main theorem bounds the terminal shift $T_p(M)$ in terms of the shifts of $M$ and of any annihilating ideal $J$.
+
+\begin{theorem}\label{last}
+Let $M \ne 0$ be a finitely generated graded $S$-module of projective dimension $p$ over $S$.
+If $J \subseteq \operatorname{Ann}_S(M)$ is a homogeneous ideal, then for every integer $0 \le q \le \operatorname{ht} J$,
+\[
+T_p(M) \le T_{p-q}(M) + T_q(S/J).
+\]
+\end{theorem}
+
+The index range is legitimate since $\operatorname{ht} J \le \operatorname{codim} M \le p$ by the Auslander--Buchsbaum formula at the homogeneous maximal ideal. The case $q = 0$ is equality.
+
+Eisenbud, Huneke, and Ulrich \cite[Corollary 4.2]{EHU} proved this estimate under two extra hypotheses: the Cohen--Macaulay defect $\dim M - \operatorname{depth} M$ is at most one, and $\operatorname{depth}(S/J) \ge \operatorname{depth} M$. McCullough \cite[Conjecture 1.4]{M} conjectured that the defect condition can be dropped while retaining the depth comparison $\operatorname{depth}(S/J) \ge \operatorname{depth} M$. Theorem~\ref{last} removes both assumptions.
+
+McCullough's proof for a principal annihilator \cite[Theorem 3.1]{M} uses the dual resolution, as in Herzog and Srinivasan \cite[Proposition 2 and Corollary 3]{HS}. We retain the reversed dual $P$ of a minimal graded free resolution $F$ of $M$: lifting the action of $S/J$ on $M$ yields an internal-degree-zero chain map $\mu : G \otimes_S F \to F$ from a minimal graded free resolution $G$ of $S/J$, and pairing $\mu$ with a dual basis vector $\phi$ of a generator of top degree $d = T_p(M)$ in $F_p$ produces a comparison chain map $\eta : G \to P$ of internal degree $-d$. Nonvanishing in homological position $q$ follows from Hochster's canonical element theorem in the form of Avramov, Iyengar, and Neeman \cite[Theorem 4.3]{AIN} applied on a linear section of dimension $q$; for completeness we also include a short self-contained dual Koszul proof of the exact special case needed here.
+
+In Section~\ref{sec:consequences} we record three consequences. First, the linear injection into the dual comparison gives a degreewise bound on the terminal Betti numbers $\beta_{p,d}(M)$, and in the equality case $T_p(M) = T_q(S/J) + T_{p-q}(M)$ bounds the top-shift multiplicity at $p$ by the product of those at $q$ and $p-q$ (Corollary~\ref{multiplicity}). Second, taking $J$ to be generated by a homogeneous $S$-regular sequence of positive degrees $d_1,\ldots,d_q$ annihilating $M$ yields $T_p(M) \le T_{p-q}(M) + \sum_{j=1}^q d_j$, which for cyclic modules proves \cite[Conjecture 7.6]{survey} (Corollary~\ref{regseq}). Third, taking $M = S/I$ and $J = I$ for a proper homogeneous ideal $I \subsetneq S$ establishes weak convexity $T_p(S/I) \le T_i(S/I) + T_{p-i}(S/I)$ for every split with $\min(i,p-i) \le \operatorname{ht} I$, hence for all splits whenever $p \le 2\operatorname{ht} I + 1$, and by a greatest common divisor reduction also whenever $p \le 5$ (Corollary~\ref{weak}). This addresses part of McCullough's weak convexity question \cite[Question 5.1]{half} (formulated for the number of variables $n$) and its projective-dimension formulation \cite[Conjecture 7.5]{survey}, including the split $4 = 2 + 2$ singled out as open there. The unrestricted weak convexity question for arbitrary projective dimension remains open in this argument.
+
+\section{The comparison}\label{sec:comparison}
+
+\begin{lemma}\label{detect}
+Let $J$ be a proper homogeneous ideal of $S$.
+Let $G$ be a graded free resolution of $S/J$ with $G_0=S$
+and the usual augmentation. Let $P$ be a bounded minimal
+complex of finite graded free $S$-modules in nonnegative
+homological degrees. Suppose a homogeneous chain map
+$\eta:G\to P$ sends $1$ to a nonzero vector modulo
+$\mathfrak m P_0$. For $1\le q\le\operatorname{ht}J$
+extend the base field to an infinite field if necessary.
+Let $R$ be the coordinate ring of a linear $q$-plane
+through the origin such that $JR$ has finite colength,
+and let $y_1,\ldots,y_q$ be a homogeneous system of parameters
+of $R$ lying in $JR$, all of positive degrees. Then
+\[
+        \eta_q\otimes_S R/(y_1,\ldots,y_q)\ne0 .
+\]
+\end{lemma}
+
+Such a plane exists. Over an infinite field choose $n-q$
+independent linear forms in succession avoiding the
+positive-dimensional minimal primes of the previous section
+of $S/J$. Each avoidance excludes a proper linear subspace.
+The dimension starts at most $n-q$ and drops at each step
+while positive. Homogeneous parameters in $JR$ can for
+example be chosen as high powers of the coordinates.
+
+\begin{proof}
+Lift the $y_i$ to elements of $J$ of the same degrees.
+Map the Koszul complex on the lifts to $G$, using the
+identity at zero, the containment in $J$ at one and
+graded freeness and exactness in positive positions
+thereafter. Reduce this map to $R$ and compose with
+$\eta\otimes_S R$. This gives a map
+\[
+      K_R(y_1,\ldots,y_q)\longrightarrow R\otimes_S P
+\]
+nonzero on zeroth homology modulo the homogeneous maximal
+ideal by minimality of $P$. We can ignore internal degrees
+here. The localization of $R$ at the origin has dimension
+$q$ and the $y_i$ form a system of parameters there.
+By Hochster's canonical element theorem in the form of \cite[Theorem 4.3]{AIN},
+the induced map on $q$th homology after reduction by these parameters is nonzero
+over that local ring. In particular the map on terms
+in position $q$ after this reduction is nonzero.
+It factors through the map of the statement. This use of
+the canonical element theorem requires only freeness of
+the target terms. The base change of $G$ need not resolve
+$R/JR$.
+
+For completeness the special case used here has a short
+direct proof. Denote the composite by $a:K\to R\otimes_S P$
+with $K=K_R(y)$. If $a_q$ has image in $(y)(R\otimes_S P_q)$,
+choose a homotopy component on $K_{q-1}$ whose composite
+with the top Koszul differential equals $a_q$. This is
+possible because the top column consists of the parameters
+up to signs. Subtract that homotopy boundary to make $a_q=0$,
+as in the first step of \cite[Theorem 4.3]{AIN}.
+Descend from $j=q-1$ to zero. Once all higher components
+vanish, the current component at $j$ kills
+$\partial K_{j+1}$. The dual Koszul complex with coefficients
+in the free module $R\otimes_S P_j$ is exact in degrees
+below $q$ because $y$ is regular in the polynomial ring $R$.
+Thus for $j>0$ the component factors through
+$K_j\to K_{j-1}$ and can be removed by a homotopy changing
+only the next lower component besides this one. At $j=0$
+the component is already zero. This would make $a$
+null-homotopic, contradicting its reduction at the origin.
+\end{proof}
+
+Let $F$ and $G$ be minimal graded free resolutions of
+$M$ and $S/J$, with $G_0=S$. Use homological grading
+and denote the differentials by $\partial$.
+There is an internal-degree-zero chain map
+\[
+                       \mu:G\otimes_S F\to F
+\]
+equal to the identity on $G_0\otimes_S F=F$.
+Indeed start on this axis. On $G_1\otimes F_0$ the
+required boundary lies in $JF_0$, hence in
+$\partial F_1$ since $JM=0$. In increasing total degree
+the remaining lifts exist by freeness since each required
+boundary is a cycle in positive position in $F$. At positions
+above the last term the same argument gives the required
+identity with zero lift.
+
+\begin{proof}[Proof of Theorem~\ref{last}]
+Let $1\le q\le\operatorname{ht}J$.
+Use the complex $P_i=\operatorname{Hom}_S(F_{p-i},S)$
+with transposed differentials, and choose the dual basis
+vector $\phi$ of a generator of degree $d=T_p(M)$ in $F_p$.
+For $0\le i\le p$ define
+\[
+ \eta_i(y)(z)=(-1)^{i(i+3)/2}\phi\big(\mu(y,z)\big),
+          \qquad y\in G_i,\quad z\in F_{p-i}.
+\]
+Use zero maps in higher positions. These maps have internal
+degree $-d$. They form a chain map since the product of two
+inputs of total homological degree $p+1$ vanishes. More
+explicitly for $y\in G_i$, $z\in F_{p+1-i}$,
+\[
+         \mu(y,\partial z)=(-1)^{i+1}\mu(\partial y,z)
+\]
+by the chain rule, and the successive signs in $\eta$ have
+ratio $(-1)^{i+1}$. This includes the equation at $i=p+1$.
+The unit identity gives $\eta_0(1)=\phi$.
+The dual complex is minimal, so Lemma~\ref{detect}
+gives $\eta_q\ne0$. A nonzero entry from a summand
+$S(-u)$ of $G_q$ to a summand $S(v)$ of $P_q$ has
+polynomial degree $u+v-d$. Hence
+\[
+           d\le u+v\le T_q(S/J)+T_{p-q}(M).
+\]
+The shifts are unchanged by field extension.
+\end{proof}
+
+\section{Multiplicities and consequences}\label{sec:consequences}
+
+\begin{corollary}\label{multiplicity}
+Let $M,p,J$ be as in Theorem~\ref{last}.
+Let $1\le q\le\operatorname{ht}J$, and let
+$B=R/(y_1,\ldots,y_q)$ be as in Lemma~\ref{detect}, with $B_t$ denoting its degree-$t$ graded piece.
+For every integer $d$ we have
+\[
+ \beta_{p,d}(M)\le
+  \sum_{u,v}\beta_{q,u}(S/J)\,\beta_{p-q,v}(M)
+                       \dim B_{u+v-d}.
+\]
+Here the dimension is over the extended coefficient field
+and pieces of negative degree are zero. In particular if
+$T_p(M)=T_q(S/J)+T_{p-q}(M)$, then the multiplicity of
+the largest shift at $p$ is at most the product of the
+multiplicities at the two indicated largest shifts, that is,
+$\beta_{p,T_p(M)}(M) \le \beta_{q,T_q(S/J)}(S/J)\,\beta_{p-q,T_{p-q}(M)}(M)$.
+\end{corollary}
+\begin{proof}
+Fix the extended coefficient field, the plane $R$, the parameters $y_1,\ldots,y_q$, and the action lift $\mu$ once. Apply the proof of Theorem~\ref{last} to every nonzero constant
+linear combination $\phi$ of the dual basis vectors of
+degree $-d$ coming from the degree-$d$ generators of $F_p$.
+The map taking $\phi$ to the matrix of $\eta_q$ modulo
+the plane equations and the parameters is linear and
+injective by Lemma~\ref{detect}. Count the entries by degree.
+In the equality case only entries of degree zero remain.
+\end{proof}
+
+\begin{corollary}\label{regseq}
+Let $M,p$ be as in Theorem~\ref{last}. If $f_1,\ldots,f_q \in \operatorname{Ann}_S(M)$ is a homogeneous $S$-regular sequence of positive degrees $d_1,\ldots,d_q$, then
+\[
+               T_p(M)\le T_{p-q}(M)+\sum_{j=1}^q d_j.
+\]
+In particular, for cyclic $M = S/I$ this proves \cite[Conjecture 7.6]{survey}.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{last} with $J = (f_1,\ldots,f_q)$, which has height $q$. The Koszul complex minimally resolves $S/J$, with top shift $T_q(S/J) = \sum_{j=1}^q d_j$.
+\end{proof}
+
+\begin{corollary}\label{weak}
+Let $I\subsetneq S$ be a homogeneous ideal, $c=\operatorname{ht}I$,
+and $p=\operatorname{pd}_S(S/I)$. Then
+\[
+               T_p(S/I)\le T_i(S/I)+T_{p-i}(S/I)
+\]
+for $0\le i\le p$ with $\min(i,p-i)\le c$.
+All splits satisfy this inequality if $p\le2c+1$ or
+if $p\le5$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{last} with $J=I$ and $q=\min(i,p-i)$.
+This covers the first range and all splits if $p\le2c+1$.
+For $p\le5$ only height one needs further consideration
+since a height-zero ideal is zero. A principal ideal is
+immediate. Otherwise write $I=fI'$ after extracting the
+homogeneous greatest common divisor of its minimal
+generators. The proper ideal $I'$ has height at least two
+since $S$ is factorial. Multiplication by $f$ identifies
+$I$ with $I'(-\deg f)$. Thus the two quotient resolutions
+have the same length and in every positive position the
+shifts for $S/I$ equal those for $S/I'$ plus $\deg f$.
+For an interior split apply the result to $I'$ and add
+$\deg f$ on the left and $2\deg f$ on the right.
+The endpoints give equality.
+\end{proof}
+
+Corollary~\ref{weak} addresses part of the weak convexity question
+\cite[Question 5.1]{half} (which is stated with the number of variables $n$), formulated for the last
+resolution position $p = \operatorname{pd}_S(S/I)$ in \cite[Conjecture 7.5]{survey}.
+In particular, it proves the split $4=2+2$ singled out there.
+We do not settle all splits in arbitrary projective dimension.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{AIN} L. L. Avramov, S. B. Iyengar and A. Neeman,
+\emph{Big Cohen--Macaulay modules, morphisms of perfect complexes, and intersection theorems in local algebra},
+2017 (\href{https://arxiv.org/abs/1711.04052}{arXiv:1711.04052}).
+\bibitem{EHU} D. Eisenbud, C. Huneke and B. Ulrich,
+\emph{The regularity of Tor and graded Betti numbers},
+Amer. J. Math. 128 (2006), no. 3, 573--605 (\href{https://arxiv.org/abs/math/0405373}{arXiv:math/0405373}).
+\bibitem{HS} J. Herzog and H. Srinivasan,
+\emph{On the subadditivity problem for maximal shifts in free resolutions},
+in Commutative Algebra and Noncommutative Algebraic Geometry, Vol.~II, MSRI Publ. 68, Cambridge Univ. Press, 2015, 245--249 (\href{https://arxiv.org/abs/1303.6214}{arXiv:1303.6214}).
+\bibitem{half} J. McCullough,
+\emph{A polynomial bound on the regularity of an ideal in terms of half of the syzygies},
+Math. Res. Lett. 19 (2012), no. 3, 555--565 (\href{https://arxiv.org/abs/1112.0058}{arXiv:1112.0058}).
+\bibitem{M} J. McCullough,
+\emph{On the maximal graded shifts of ideals and modules},
+J. Algebra 571 (2021), 121--133 (\href{https://arxiv.org/abs/1801.08194}{arXiv:1801.08194}).
+\bibitem{survey} J. McCullough,
+\emph{Subadditivity of syzygies of ideals and related problems},
+survey article (\href{https://faculty.sites.iastate.edu/jmccullo/files/inline-files/Subadditivity\%20Survey_0.pdf}{Iowa State University}).
+\end{thebibliography}
+
+\end{document}
