@@ -1,0 +1,20 @@
+{
+  "challenge_module": "McCulloughShiftChallenge",
+  "solution_module": "McCulloughShiftSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "McCulloughShift.theorem_1_1_last",
+    "McCulloughShift.lemma_2_1_detect",
+    "McCulloughShift.corollary_3_1_multiplicity",
+    "McCulloughShift.corollary_3_1_multiplicity_eq",
+    "McCulloughShift.corollary_3_2_regseq",
+    "McCulloughShift.corollary_3_3_weak",
+    "McCulloughShift.corollary_3_3_weak_le_two_c_add_one",
+    "McCulloughShift.corollary_3_3_weak_le_five"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
